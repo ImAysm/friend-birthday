@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Friends' Birthday Countdowns</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(to right, #a1c4fd, #c2e9fb);
+      color: #333;
+      padding: 50px;
+    }
+    .friend {
+      margin: 20px 0;
+      font-size: 1.5em;
+      font-weight: bold;
+    }
+    .countdown {
+      color: #444;
+      font-size: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎂 Friends' Birthday Countdowns 🎉</h1>
+  <div id="friends"></div>
+
+  <script>
+  const friends = [
+    { name: "Bin Coleno", month: 9, day: 18 },
+  ];
+
+  // Get current time in GMT+7
+  function nowInGMT7() {
+    const nowUTC = new Date();
+    const utcTime = nowUTC.getTime() + (nowUTC.getTimezoneOffset() * 60000);
+    return new Date(utcTime + (7 * 60 * 60000)); // add 7 hours
+  }
+
+  function getNextBirthday(month, day) {
+    const now = nowInGMT7();
+    let year = now.getFullYear();
+
+    // Create birthday in GMT+7
+    let birthday = new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
+    birthday = new Date(birthday.getTime() + (7 * 60 * 60000));
+
+    if (birthday < now) {
+      birthday.setFullYear(year + 1);
+    }
+    return birthday;
+  }
+
+  function updateCountdowns() {
+    const container = document.getElementById("friends");
+    container.innerHTML = "";
+
+    friends.forEach(friend => {
+      const birthday = getNextBirthday(friend.month, friend.day);
+      const now = nowInGMT7();
+      const distance = birthday - now;
+
+      if (distance <= 0) {
+        container.innerHTML += `<div class="friend">🎉 Happy Birthday ${friend.name}! 🎂</div>`;
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      container.innerHTML += `
+        <div class="friend">
+          ${friend.name}'s Birthday: 
+          <span class="countdown">${days}d ${hours}h ${minutes}m ${seconds}s</span>
+        </div>
+      `;
+    });
+  }
+
+  setInterval(updateCountdowns, 1000);
+  updateCountdowns();
+</script>
+
+ 
+</body>
+</html>
